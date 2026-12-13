@@ -1,0 +1,120 @@
+.expenses-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 0 16px 92px;
+  gap: 16px;
+}
+
+.expenses-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: calc(20px + env(safe-area-inset-top, 0px));
+}
+
+.expenses-header h1 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.expenses-subtitle {
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+.btn-add-small {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: none;
+  background-color: #2ecc71;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+
+.btn-add-small:active {
+  transform: scale(0.97);
+  opacity: 0.9;
+}
+
+.expenses-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.expense-card {
+  background-color: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
+}
+
+.expense-card-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 14px 16px;
+  text-decoration: none;
+  color: inherit;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.expense-card-link:active {
+  background-color: #f1f5f9;
+  transform: scale(0.99);
+}
+
+.expense-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.expense-card-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.expense-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.expense-card-date {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.expense-card-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.expense-card-amount {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.expense-card-arrow {
+  font-size: 1.4rem;
+  color: #94a3b8;
+  line-height: 1;
+}
