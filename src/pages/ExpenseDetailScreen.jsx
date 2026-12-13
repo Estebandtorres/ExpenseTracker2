@@ -6,7 +6,7 @@ import "../styles/ExpenseDetailScreen.css";
 export default function ExpenseDetailScreen() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { expenses } = useExpenses();
+  const { expenses, removeExpense } = useExpenses();
 
   const gasto = expenses.find((item) => item.id === id);
 
@@ -17,7 +17,7 @@ export default function ExpenseDetailScreen() {
           <button
             type="button"
             className="btn-back"
-            onClick={() => navigate(-1)}
+            onClick={() => navigate("/expenses")}
           >
             ← Volver
           </button>
@@ -47,6 +47,16 @@ export default function ExpenseDetailScreen() {
   const formattedDate = gasto.createdAt
     ? new Date(gasto.createdAt).toLocaleDateString("es-AR")
     : "";
+
+  const handleDelete = () => {
+    const confirmado = window.confirm(
+      `¿Seguro que querés eliminar "${gasto.title}"?`,
+    );
+    if (!confirmado) return;
+
+    removeExpense(gasto.id);
+    navigate("/expenses", { replace: true });
+  };
 
   return (
     <div className="detail-container">
@@ -82,6 +92,25 @@ export default function ExpenseDetailScreen() {
               {gasto.notes || "Sin notas adicionales"}
             </p>
           </div>
+
+          <button
+            type="button"
+            onClick={handleDelete}
+            style={{
+              marginTop: "16px",
+              width: "100%",
+              minHeight: "46px",
+              borderRadius: "12px",
+              border: "none",
+              backgroundColor: "#ef4444",
+              color: "#ffffff",
+              fontWeight: 600,
+              fontSize: "1rem",
+              cursor: "pointer",
+            }}
+          >
+            Eliminar gasto
+          </button>
         </article>
       </main>
     </div>

@@ -1,15 +1,18 @@
 import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
+import { useExpenses } from "../context/ExpensesContext";
+import { CATEGORIES } from "../data/categories";
 import "../styles/NewExpenseModal.css";
-
-const CATEGORIAS = ["Alimentación", "Transporte", "Servicios", "Salud", "Ocio"];
 
 export default function NewExpenseModal({ isOpen, onClose }) {
   const dialogRef = useRef(null);
-  const [descripcion, setDescripcion] = useState("");
-  const [monto, setMonto] = useState("");
-  const [categoria, setCategoria] = useState("Alimentación");
-  const [feedback, setFeedback] = useState("");
+  const { addExpense } = useExpenses();
+
+  const [title, setTitle] = useState("");
+  const [amount, setAmount] = useState("");
+  const [category, setCategory] = useState(CATEGORIES[0].name);
+  const [notes, setNotes] = useState("");
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const dialogNode = dialogRef.current;
@@ -25,29 +28,38 @@ export default function NewExpenseModal({ isOpen, onClose }) {
   if (!isOpen) return null;
 
   const handleClose = () => {
-    setFeedback("");
+    setError("");
     onClose();
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const cleanTitle = title.trim();
+    const numericAmount = Number(String(amount).replace(",", "."));
 
-    const nuevoGasto = {
-      descripcion: descripcion.trim(),
-      monto: Number(monto),
-      categoria,
-    };
+    if (!cleanTitle) {
+      setError("Ingresá un nombre para el gasto.");
+      return;
+    }
 
-    console.log("Nuevo gasto registrado (simulación US #5):", nuevoGasto);
-    setFeedback(`✅ Gasto "${nuevoGasto.descripcion}" registrado`);
+    if (Number.isNaN(numericAmount) || numericAmount <= 0) {
+      setError("El monto debe ser un número mayor a 0.");
+      return;
+    }
 
-    setTimeout(() => {
-      setDescripcion("");
-      setMonto("");
-      setCategoria("Alimentación");
-      setFeedback("");
-      onClose();
-    }, 900);
+    addExpense({
+      title: cleanTitle,
+      amount: numericAmount,
+      category,
+      notes: notes.trim(),
+    });
+
+    setTitle("");
+    setAmount("");
+    setCategory(CATEGORIES[0].name);
+    setNotes("");
+    setError("");
+    onClose();
   };
 
   const handleBackdropClick = (e) => {
@@ -70,15 +82,15 @@ export default function NewExpenseModal({ isOpen, onClose }) {
         <h2 id="modal-gasto-titulo">Registrar Nuevo Gasto</h2>
       </div>
 
-      <form onSubmit={handleSubmit} className="expense-form">
+      <form onSubmit={handleSubmit} className="expense-form" noValidate>
         <div className="form-group">
           <label htmlFor="gasto-nombre">Nombre del gasto</label>
           <input
             id="gasto-nombre"
             type="text"
             placeholder="Ej. Supermercado"
-            value={descripcion}
-            onChange={(e) => setDescripcion(e.target.value)}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
             required
           />
         </div>
@@ -87,12 +99,13 @@ export default function NewExpenseModal({ isOpen, onClose }) {
           <label htmlFor="gasto-monto">Monto ($)</label>
           <input
             id="gasto-monto"
-            type="text"
+            type="number"
             inputMode="decimal"
-            pattern="[0-9]+([.,][0-9]+)?"
+            min="0.01"
+            step="any"
             placeholder="Ej. 25000"
-            value={monto}
-            onChange={(e) => setMonto(e.target.value)}
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
             required
           />
         </div>
@@ -106,23 +119,38 @@ export default function NewExpenseModal({ isOpen, onClose }) {
             role="group"
             aria-labelledby="categoria-label"
           >
-            {CATEGORIAS.map((cat) => (
+            {CATEGORIES.map((cat) => (
               <button
-                key={cat}
+                key={cat.id}
                 type="button"
-                className={`chip-btn ${categoria === cat ? "selected" : ""}`}
-                aria-pressed={categoria === cat}
-                onClick={() => setCategoria(cat)}
+                className={`chip-btn ${category === cat.name ? "selected" : ""}`}
+                aria-pressed={category === cat.name}
+                onClick={() => setCategory(cat.name)}
               >
-                {cat}
+                {cat.icon} {cat.name}
               </button>
             ))}
           </div>
         </div>
 
-        {feedback && (
-          <p className="form-feedback" role="status">
-            {feedback}
+        <div className="form-group">
+          <label htmlFor="gasto-notas">Notas (opcional)</label>
+          <input
+            id="gasto-notas"
+            type="text"
+            placeholder="Ej. Compra semanal"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+          />
+        </div>
+
+        {error && (
+          <p
+            className="form-feedback"
+            role="alert"
+            style={{ backgroundColor: "#fee2e2", color: "#991b1b" }}
+          >
+            {error}
           </p>
         )}
 

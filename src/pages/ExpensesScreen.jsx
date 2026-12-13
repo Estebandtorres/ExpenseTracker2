@@ -1,8 +1,8 @@
-import { useState } from "react";
-import { useExpenses } from "../context/ExpensesContext";
-import ExpenseCard from "../components/ExpenseCard";
-import NewExpenseModal from "../components/NewExpenseModal";
-import "../styles/ExpensesScreen.css";
+import { useState } from 'react';
+import { useExpenses } from '../context/ExpensesContext';
+import ExpenseCard from '../components/ExpenseCard';
+import NewExpenseModal from '../components/NewExpenseModal';
+import '../styles/ExpensesScreen.css';
 
 export default function ExpensesScreen() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -16,7 +16,7 @@ export default function ExpensesScreen() {
         <div>
           <h1>Mis Gastos</h1>
           <p className="expenses-subtitle">
-            Total: <strong>${total.toLocaleString("es-AR")}</strong> (
+            Total: <strong>${total.toLocaleString('es-AR')}</strong> (
             {expenses.length} movimientos)
           </p>
         </div>
@@ -31,13 +31,26 @@ export default function ExpensesScreen() {
       </header>
 
       <main>
-        <ul className="expenses-list" aria-label="Listado de gastos">
-          {expenses.map((gasto) => (
-            <li key={gasto.id}>
-              <ExpenseCard gasto={gasto} />
-            </li>
-          ))}
-        </ul>
+        {expenses.length === 0 ? (
+          <p
+            style={{
+              textAlign: 'center',
+              color: '#64748b',
+              marginTop: '32px',
+              fontSize: '1rem',
+            }}
+          >
+            Todavía no registraste gastos
+          </p>
+        ) : (
+          <ul className="expenses-list" aria-label="Listado de gastos">
+            {expenses.map((gasto) => (
+              <li key={gasto.id}>
+                <ExpenseCard gasto={gasto} />
+              </li>
+            ))}
+          </ul>
+        )}
       </main>
 
       <NewExpenseModal

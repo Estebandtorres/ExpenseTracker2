@@ -43,6 +43,19 @@ export default function HomeScreen() {
               <span className="metric-value">{cantidadMovimientos}</span>
             </div>
           </div>
+
+          {expenses.length === 0 && (
+            <p
+              style={{
+                color: "#64748b",
+                fontSize: "0.9rem",
+                textAlign: "center",
+                marginTop: "12px",
+              }}
+            >
+              Todavía no registraste gastos
+            </p>
+          )}
         </section>
 
         <section className="quick-actions" aria-label="Accesos rápidos">
