@@ -1,54 +1,61 @@
-import { useState } from 'react';
-import '../styles/SettingsScreen.css';
+import { useExpenses } from "../context/ExpensesContext";
+import "../styles/SettingsScreen.css";
 
 export default function SettingsScreen() {
-  const [notificaciones, setNotificaciones] = useState(true);
-  const [resumenSemanal, setResumenSemanal] = useState(false);
+  const { settings, updateSettings } = useExpenses();
 
   const isStandalone =
-    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia("(display-mode: standalone)").matches ||
     window.navigator.standalone === true;
 
   return (
-    <div className="settings-container">
+    <div className={`settings-container ${settings.darkMode ? "dark" : ""}`}>
       <header className="settings-header">
         <h1>Ajustes</h1>
-        <p className="settings-subtitle">Preferencias e información de la aplicación</p>
+        <p className="settings-subtitle">
+          Preferencias e información de la aplicación
+        </p>
       </header>
 
       <main className="settings-main">
         <section className="settings-card" aria-label="Preferencias">
           <h2>Preferencias</h2>
 
-          <div className="setting-row">
+          <label className="setting-row" htmlFor="switch-notifications">
             <div className="setting-info">
-              <span className="setting-title">Recordatorios diarios</span>
-              <span className="setting-desc">Aviso para registrar los gastos del día</span>
+              <span className="setting-title">Notificaciones</span>
+              <span className="setting-desc">
+                Recordatorios diarios para registrar los gastos del día
+              </span>
             </div>
-            <button
-              type="button"
-              className={`toggle-btn ${notificaciones ? 'active' : ''}`}
-              aria-pressed={notificaciones}
-              onClick={() => setNotificaciones((prev) => !prev)}
-            >
-              {notificaciones ? 'Activo' : 'Inactivo'}
-            </button>
-          </div>
+            <input
+              id="switch-notifications"
+              type="checkbox"
+              role="switch"
+              className="switch-input"
+              checked={settings.notifications}
+              onChange={(e) =>
+                updateSettings({ notifications: e.target.checked })
+              }
+            />
+          </label>
 
-          <div className="setting-row">
+          <label className="setting-row" htmlFor="switch-dark-mode">
             <div className="setting-info">
-              <span className="setting-title">Resumen semanal</span>
-              <span className="setting-desc">Mostrar reporte consolidado los domingos</span>
+              <span className="setting-title">Modo oscuro</span>
+              <span className="setting-desc">
+                Adaptar la interfaz a colores oscuros
+              </span>
             </div>
-            <button
-              type="button"
-              className={`toggle-btn ${resumenSemanal ? 'active' : ''}`}
-              aria-pressed={resumenSemanal}
-              onClick={() => setResumenSemanal((prev) => !prev)}
-            >
-              {resumenSemanal ? 'Activo' : 'Inactivo'}
-            </button>
-          </div>
+            <input
+              id="switch-dark-mode"
+              type="checkbox"
+              role="switch"
+              className="switch-input"
+              checked={settings.darkMode}
+              onChange={(e) => updateSettings({ darkMode: e.target.checked })}
+            />
+          </label>
         </section>
 
         <section className="settings-card" aria-label="Información de la PWA">
@@ -61,7 +68,7 @@ export default function SettingsScreen() {
 
           <div className="about-item">
             <span className="about-label">Versión</span>
-            <span className="about-value">2.0.0 (Sprint 2)</span>
+            <span className="about-value">3.0.0 (Sprint 3)</span>
           </div>
 
           <div className="about-item">
@@ -72,7 +79,7 @@ export default function SettingsScreen() {
           <div className="about-item">
             <span className="about-label">Modo de ejecución</span>
             <span className="about-value">
-              {isStandalone ? 'App Instalada (Standalone)' : 'Navegador Web'}
+              {isStandalone ? "App Instalada (Standalone)" : "Navegador Web"}
             </span>
           </div>
         </section>

@@ -1,29 +1,69 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useState, useEffect } from "react";
+
+const EXPENSES_STORAGE_KEY = "@expensetracker/expenses";
+const SETTINGS_STORAGE_KEY = "@expensetracker/settings";
+
+const DEFAULT_SETTINGS = {
+  notifications: true,
+  darkMode: false,
+};
+
+function readStoredExpenses() {
+  try {
+    const stored = localStorage.getItem(EXPENSES_STORAGE_KEY);
+    if (!stored) return [];
+    const parsed = JSON.parse(stored);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    console.error(
+      "JSON de gastos dañado en localStorage, iniciando vacío:",
+      error,
+    );
+    return [];
+  }
+}
+
+function readStoredSettings() {
+  try {
+    const stored = localStorage.getItem(SETTINGS_STORAGE_KEY);
+    if (!stored) return DEFAULT_SETTINGS;
+    const parsed = JSON.parse(stored);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return { ...DEFAULT_SETTINGS, ...parsed };
+    }
+    return DEFAULT_SETTINGS;
+  } catch (error) {
+    console.error(
+      "JSON de ajustes dañado en localStorage, usando valores por defecto:",
+      error,
+    );
+    return DEFAULT_SETTINGS;
+  }
+}
 
 const ExpensesContext = createContext(null);
 
-const SEED_EXPENSES = [
-  {
-    id: "1",
-    title: "Supermercado",
-    amount: 25000,
-    category: "Alimentación",
-    notes: "Compra semanal de alimentos",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: "2",
-    title: "Combustible",
-    amount: 18000,
-    category: "Transporte",
-    notes: "Carga de nafta súper",
-    createdAt: new Date().toISOString(),
-  },
-];
-
 export function ExpensesProvider({ children }) {
-  const [expenses, setExpenses] = useState(SEED_EXPENSES);
+  const [expenses, setExpenses] = useState(readStoredExpenses);
+  const [settings, setSettings] = useState(readStoredSettings);
   const [isLoaded] = useState(true);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(EXPENSES_STORAGE_KEY, JSON.stringify(expenses));
+    } catch (error) {
+      console.error("Error al guardar gastos en localStorage:", error);
+    }
+  }, [expenses]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+    } catch (error) {
+      console.error("Error al guardar ajustes en localStorage:", error);
+    }
+    document.body.classList.toggle("dark-mode", Boolean(settings.darkMode));
+  }, [settings]);
 
   const addExpense = (data) => {
     const newExpense = {
@@ -41,9 +81,20 @@ export function ExpensesProvider({ children }) {
     setExpenses((prev) => prev.filter((expense) => expense.id !== id));
   };
 
+  const updateSettings = (partialSettings) => {
+    setSettings((prev) => ({ ...prev, ...partialSettings }));
+  };
+
   return (
     <ExpensesContext.Provider
-      value={{ expenses, isLoaded, addExpense, removeExpense }}
+      value={{
+        expenses,
+        isLoaded,
+        addExpense,
+        removeExpense,
+        settings,
+        updateSettings,
+      }}
     >
       {children}
     </ExpensesContext.Provider>
