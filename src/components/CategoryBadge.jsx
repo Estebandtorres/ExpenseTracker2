@@ -1,28 +1,26 @@
-const CATEGORY_COLORS = {
-  Alimentación: { bg: '#dcfce7', text: '#166534' },
-  Transporte: { bg: '#dbeafe', text: '#1e40af' },
-  Servicios: { bg: '#fef3c7', text: '#92400e' },
-  Salud: { bg: '#fce7f3', text: '#9d174d' },
-  Ocio: { bg: '#f3e8ff', text: '#6b21a8' },
-};
+import { getCategoryMeta } from '../data/categories';
 
-export default function CategoryBadge({ categoria }) {
-  const colors = CATEGORY_COLORS[categoria] || { bg: '#e2e8f0', text: '#334155' };
+export default function CategoryBadge({ category }) {
+  const meta = getCategoryMeta(category);
 
   return (
     <span
       className="category-badge"
       style={{
-        backgroundColor: colors.bg,
-        color: colors.text,
+        backgroundColor: `${meta.color}20`,
+        color: meta.color,
+        border: `1px solid ${meta.color}55`,
         padding: '4px 10px',
         borderRadius: '999px',
         fontSize: '0.8rem',
         fontWeight: 600,
-        display: 'inline-block',
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '4px',
       }}
     >
-      {categoria}
+      <span aria-hidden="true">{meta.icon}</span>
+      {meta.name}
     </span>
   );
 }

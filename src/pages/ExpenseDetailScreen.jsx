@@ -1,13 +1,14 @@
-import { useParams, useNavigate } from 'react-router-dom';
-import { mockExpenses } from '../data/mockExpenses';
-import CategoryBadge from '../components/CategoryBadge';
-import '../styles/ExpenseDetailScreen.css';
+import { useParams, useNavigate } from "react-router-dom";
+import { useExpenses } from "../context/ExpensesContext";
+import CategoryBadge from "../components/CategoryBadge";
+import "../styles/ExpenseDetailScreen.css";
 
 export default function ExpenseDetailScreen() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { expenses } = useExpenses();
 
-  const gasto = mockExpenses.find((item) => item.id === id);
+  const gasto = expenses.find((item) => item.id === id);
 
   if (!gasto) {
     return (
@@ -27,12 +28,13 @@ export default function ExpenseDetailScreen() {
           <section className="not-found-card" role="alert">
             <h2>Gasto no encontrado</h2>
             <p>
-              No existe ningún movimiento registrado con el identificador <strong>#{id}</strong>.
+              No existe ningún movimiento registrado con el identificador{" "}
+              <strong>#{id}</strong>.
             </p>
             <button
               type="button"
               className="btn-back"
-              onClick={() => navigate(-1)}
+              onClick={() => navigate("/expenses")}
             >
               Regresar al listado
             </button>
@@ -42,14 +44,14 @@ export default function ExpenseDetailScreen() {
     );
   }
 
+  const formattedDate = gasto.createdAt
+    ? new Date(gasto.createdAt).toLocaleDateString("es-AR")
+    : "";
+
   return (
     <div className="detail-container">
       <header className="detail-header">
-        <button
-          type="button"
-          className="btn-back"
-          onClick={() => navigate(-1)}
-        >
+        <button type="button" className="btn-back" onClick={() => navigate(-1)}>
           ← Volver
         </button>
         <h1>Detalle del Gasto</h1>
@@ -58,25 +60,27 @@ export default function ExpenseDetailScreen() {
       <main>
         <article className="detail-card">
           <div className="detail-top">
-            <h2 className="detail-title">{gasto.descripcion}</h2>
+            <h2 className="detail-title">{gasto.title}</h2>
             <span className="detail-amount">
-              ${gasto.monto.toLocaleString('es-AR')}
+              ${Number(gasto.amount).toLocaleString("es-AR")}
             </span>
           </div>
 
           <div className="detail-row">
             <span className="detail-label">Categoría</span>
-            <CategoryBadge categoria={gasto.categoria} />
+            <CategoryBadge category={gasto.category} />
           </div>
 
           <div className="detail-row">
             <span className="detail-label">Fecha</span>
-            <span className="detail-value">{gasto.fecha}</span>
+            <span className="detail-value">{formattedDate}</span>
           </div>
 
           <div className="detail-notes-box">
             <span className="detail-label">Notas</span>
-            <p className="detail-notes-text">{gasto.notas}</p>
+            <p className="detail-notes-text">
+              {gasto.notes || "Sin notas adicionales"}
+            </p>
           </div>
         </article>
       </main>

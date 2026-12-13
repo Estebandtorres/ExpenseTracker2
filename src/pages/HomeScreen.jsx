@@ -1,15 +1,19 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { mockExpenses } from "../data/mockExpenses";
+import { useExpenses } from "../context/ExpensesContext";
 import InstallBanner from "../components/InstallBanner";
 import NewExpenseModal from "../components/NewExpenseModal";
 import "../styles/HomeScreen.css";
 
 export default function HomeScreen() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const { expenses } = useExpenses();
 
-  const totalGastos = mockExpenses.reduce((acc, gasto) => acc + gasto.monto, 0);
-  const cantidadMovimientos = mockExpenses.length;
+  const totalGastos = expenses.reduce(
+    (acc, gasto) => acc + Number(gasto.amount),
+    0,
+  );
+  const cantidadMovimientos = expenses.length;
 
   return (
     <div className="home-container">

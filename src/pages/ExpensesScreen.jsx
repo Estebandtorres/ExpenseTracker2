@@ -1,13 +1,14 @@
-import { useState } from 'react';
-import { mockExpenses } from '../data/mockExpenses';
-import ExpenseCard from '../components/ExpenseCard';
-import NewExpenseModal from '../components/NewExpenseModal';
-import '../styles/ExpensesScreen.css';
+import { useState } from "react";
+import { useExpenses } from "../context/ExpensesContext";
+import ExpenseCard from "../components/ExpenseCard";
+import NewExpenseModal from "../components/NewExpenseModal";
+import "../styles/ExpensesScreen.css";
 
 export default function ExpensesScreen() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const { expenses } = useExpenses();
 
-  const total = mockExpenses.reduce((acc, item) => acc + item.monto, 0);
+  const total = expenses.reduce((acc, item) => acc + Number(item.amount), 0);
 
   return (
     <div className="expenses-container">
@@ -15,7 +16,8 @@ export default function ExpensesScreen() {
         <div>
           <h1>Mis Gastos</h1>
           <p className="expenses-subtitle">
-            Total: <strong>${total.toLocaleString('es-AR')}</strong> ({mockExpenses.length} movimientos)
+            Total: <strong>${total.toLocaleString("es-AR")}</strong> (
+            {expenses.length} movimientos)
           </p>
         </div>
 
@@ -30,7 +32,7 @@ export default function ExpensesScreen() {
 
       <main>
         <ul className="expenses-list" aria-label="Listado de gastos">
-          {mockExpenses.map((gasto) => (
+          {expenses.map((gasto) => (
             <li key={gasto.id}>
               <ExpenseCard gasto={gasto} />
             </li>
