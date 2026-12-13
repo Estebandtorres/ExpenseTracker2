@@ -1,42 +1,34 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect } from 'react';
+import {
+  collection,
+  addDoc,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  query,
+  orderBy,
+  serverTimestamp,
+} from 'firebase/firestore';
+import { db } from '../services/firebase';
 
-const EXPENSES_STORAGE_KEY = "@expensetracker/expenses";
-const SETTINGS_STORAGE_KEY = "@expensetracker/settings";
+const SETTINGS_STORAGE_KEY = '@expensetracker/settings';
 
 const DEFAULT_SETTINGS = {
   notifications: true,
   darkMode: false,
 };
 
-function readStoredExpenses() {
-  try {
-    const stored = localStorage.getItem(EXPENSES_STORAGE_KEY);
-    if (!stored) return [];
-    const parsed = JSON.parse(stored);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch (error) {
-    console.error(
-      "JSON de gastos dañado en localStorage, iniciando vacío:",
-      error,
-    );
-    return [];
-  }
-}
-
 function readStoredSettings() {
   try {
     const stored = localStorage.getItem(SETTINGS_STORAGE_KEY);
     if (!stored) return DEFAULT_SETTINGS;
     const parsed = JSON.parse(stored);
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
       return { ...DEFAULT_SETTINGS, ...parsed };
     }
     return DEFAULT_SETTINGS;
   } catch (error) {
-    console.error(
-      "JSON de ajustes dañado en localStorage, usando valores por defecto:",
-      error,
-    );
+    console.error('JSON de ajustes dañado en localStorage:', error);
     return DEFAULT_SETTINGS;
   }
 }
@@ -44,41 +36,78 @@ function readStoredSettings() {
 const ExpensesContext = createContext(null);
 
 export function ExpensesProvider({ children }) {
-  const [expenses, setExpenses] = useState(readStoredExpenses);
+  const [expenses, setExpenses] = useState([]);
   const [settings, setSettings] = useState(readStoredSettings);
-  const [isLoaded] = useState(true);
+  const [isLoaded, setIsLoaded] = useState(false);
 
+  // Suscripción en tiempo real a la colección "expenses" en Cloud Firestore
   useEffect(() => {
-    try {
-      localStorage.setItem(EXPENSES_STORAGE_KEY, JSON.stringify(expenses));
-    } catch (error) {
-      console.error("Error al guardar gastos en localStorage:", error);
-    }
-  }, [expenses]);
+    const expensesQuery = query(
+      collection(db, 'expenses'),
+      orderBy('createdAt', 'desc')
+    );
 
+    const unsubscribe = onSnapshot(
+      expensesQuery,
+      (snapshot) => {
+        const items = snapshot.docs.map((docSnap) => {
+          const data = docSnap.data({ serverTimestamps: 'estimate' });
+          const createdAt =
+            data.createdAt && typeof data.createdAt.toDate === 'function'
+              ? data.createdAt.toDate().toISOString()
+              : data.createdAt || new Date().toISOString();
+
+          return {
+            id: docSnap.id,
+            title: data.title || '',
+            amount: Number(data.amount) || 0,
+            category: data.category || 'Otros',
+            notes: data.notes || '',
+            createdAt,
+            hasPendingWrites: docSnap.metadata.hasPendingWrites,
+          };
+        });
+
+        setExpenses(items);
+        setIsLoaded(true);
+      },
+      (error) => {
+        console.error('Error al escuchar gastos en Firestore:', error);
+        setIsLoaded(true);
+      }
+    );
+
+    return () => unsubscribe();
+  }, []);
+
+  // Capa 1: los ajustes siguen guardándose localmente en localStorage
   useEffect(() => {
     try {
       localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
     } catch (error) {
-      console.error("Error al guardar ajustes en localStorage:", error);
+      console.error('Error al guardar ajustes en localStorage:', error);
     }
-    document.body.classList.toggle("dark-mode", Boolean(settings.darkMode));
+    document.body.classList.toggle('dark-mode', Boolean(settings.darkMode));
   }, [settings]);
 
+  // Alta sin await bloqueante para soportar Optimistic UI sin conexión
   const addExpense = (data) => {
-    const newExpense = {
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    addDoc(collection(db, 'expenses'), {
       title: data.title,
       amount: Number(data.amount),
       category: data.category,
-      notes: data.notes || "",
-      createdAt: new Date().toISOString(),
-    };
-    setExpenses((prev) => [newExpense, ...prev]);
+      notes: data.notes || '',
+      createdAt: serverTimestamp(),
+    }).catch((error) => {
+      console.error('Error al guardar gasto en Firestore:', error);
+    });
   };
 
+  // Baja en Firestore
   const removeExpense = (id) => {
-    setExpenses((prev) => prev.filter((expense) => expense.id !== id));
+    deleteDoc(doc(db, 'expenses', id)).catch((error) => {
+      console.error('Error al eliminar gasto en Firestore:', error);
+    });
   };
 
   const updateSettings = (partialSettings) => {
@@ -104,7 +133,7 @@ export function ExpensesProvider({ children }) {
 export function useExpenses() {
   const context = useContext(ExpensesContext);
   if (!context) {
-    throw new Error("useExpenses debe usarse dentro de un ExpensesProvider");
+    throw new Error('useExpenses debe usarse dentro de un ExpensesProvider');
   }
   return context;
 }
